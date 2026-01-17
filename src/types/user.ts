@@ -38,5 +38,11 @@ export interface TeamMembership {
   joinedAt: Date;
   invitedAt: Date;
   user: User;
-  team: Team;
+  team: TeamSummary;
+}
+
+export interface TeamSummary {
+  id: string;
+  name: string;
+  slug: string;
 }
