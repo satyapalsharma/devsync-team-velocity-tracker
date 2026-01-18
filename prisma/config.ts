@@ -1,0 +1,1 @@
+import { defineConfig } from \"prisma/config\";\n\nexport default defineConfig({\n  earlyAccess: true,\n  datasource: {\n    url: process.env.DATABASE_URL,\n  },\n});\n
