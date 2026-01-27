@@ -7,32 +7,36 @@ datasource db {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  name          String?
-  avatarUrl     String?
-  provider      String    @default("GITHUB")
-  providerId    String    @unique
-  role          String    @default("MEMBER")
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  name                String?
+  avatarUrl           String?
+  provider            String    @default("GITHUB")
+  providerId          String    @unique
+  role                String    @default("MEMBER")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
 
-  memberships   TeamMembership[]
-  invitations   TeamInvitation[]
+  githubId            String?   @unique
+  githubUsername      String?
+  githubAccessToken   String?
+
+  memberships         TeamMembership[]
+  invitations         TeamInvitation[]
 
   @@map("users")
 }
 
 model Team {
-  id              String    @id @default(cuid())
+  id              String   @id @default(cuid())
   name            String
-  slug            String    @unique
+  slug            String   @unique
   description     String?
   avatarUrl       String?
   ownerId         String
-  digestFrequency String    @default("WEEKLY")
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  digestFrequency String   @default("WEEKLY")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   owner           User               @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members         TeamMembership[]
