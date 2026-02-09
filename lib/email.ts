@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { renderToStaticMarkup } from "react-dom/server";
+import React from "react";
 import { DigestData } from "./digest";
 import { DigestEmail } from "../emails/DigestEmail";
 import { logger } from "@/lib/logger";
@@ -49,8 +50,8 @@ export async function sendDigestEmail(
 
   try {
     const html = renderToStaticMarkup(
-      <DigestEmail
-        data={{
+      React.createElement(DigestEmail, {
+        data: {
           teamName: data.teamName,
           weekStart: data.weekStart,
           weekEnd: data.weekEnd,
@@ -58,8 +59,8 @@ export async function sendDigestEmail(
           previousTotalCommits: data.previousTotalCommits,
           activeUsers: data.activeUsers,
           topUsers: data.topUsers,
-        }}
-      />
+        },
+      })
     );
 
     const info = await mailTransporter.sendMail({
