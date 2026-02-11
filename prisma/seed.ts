@@ -3,8 +3,49 @@ import * as bcrypt from "bcrypt";
 
 const prisma = new PrismaClient();
 
+function randomDate(start: Date, end: Date): Date {
+  return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+}
+
+function randomInt(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+const COMMIT_MESSAGES = [
+  "Fix login validation bug",
+  "Add user profile page",
+  "Update dependencies",
+  "Refactor authentication middleware",
+  "Add unit tests for API endpoints",
+  "Fix memory leak in worker",
+  "Implement password reset flow",
+  "Update README with setup instructions",
+  "Add dark mode support",
+  "Fix pagination edge case",
+  "Optimize database queries",
+  "Add rate limiting to API",
+  "Fix timezone handling in reports",
+  "Implement search functionality",
+  "Add email notifications",
+  "Fix CORS configuration",
+  "Update CI/CD pipeline",
+  "Add integration tests",
+  "Refactor error handling",
+  "Fix race condition in cache",
+  "Add logging middleware",
+  "Implement file upload",
+  "Fix SQL injection vulnerability",
+  "Add health check endpoint",
+  "Update Docker configuration",
+  "Fix broken links in docs",
+  "Add input validation",
+  "Implement caching layer",
+  "Fix responsive layout issues",
+  "Add analytics tracking",
+];
+
 async function main() {
-  // Clear existing data (idempotent)
+  // Clear existing data in order (idempotent)
   await prisma.commitRecord.deleteMany();
   await prisma.invitation.deleteMany();
   await prisma.teamMember.deleteMany();
@@ -14,139 +55,268 @@ async function main() {
 
   const hashedPassword = await bcrypt.hash("password123", 10);
 
-  // Upsert admin user
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@example.com" },
-    update: { passwordHash: hashedPassword, role: "ADMIN" },
-    create: {
-      email: "admin@example.com",
-      passwordHash: hashedPassword,
-      name: "Admin User",
-      role: "ADMIN",
-    },
-  });
+  // Create users
+  const users = await Promise.all([
+    prisma.user.create({
+      data: {
+        email: "admin1@example.com",
+        passwordHash: hashedPassword,
+        name: "Admin One",
+        role: "ADMIN",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "alice@example.com",
+        passwordHash: hashedPassword,
+        name: "Alice",
+        role: "MEMBER",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "bob@example.com",
+        passwordHash: hashedPassword,
+        name: "Bob",
+        role: "MEMBER",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "admin2@example.com",
+        passwordHash: hashedPassword,
+        name: "Admin Two",
+        role: "ADMIN",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "charlie@example.com",
+        passwordHash: hashedPassword,
+        name: "Charlie",
+        role: "MEMBER",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "diana@example.com",
+        passwordHash: hashedPassword,
+        name: "Diana",
+        role: "MEMBER",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "admin3@example.com",
+        passwordHash: hashedPassword,
+        name: "Admin Three",
+        role: "ADMIN",
+      },
+    }),
+    prisma.user.create({
+      data: {
+        email: "eve@example.com",
+        passwordHash: hashedPassword,
+        name: "Eve",
+        role: "MEMBER",
+      },
+    }),
+  ]);
 
-  // Create demo team
-  const team = await prisma.team.create({
-    data: {
-      name: "Demo Team",
-      slug: "demo-team",
-      adminId: admin.id,
-      members: {
-        create: {
-          userId: admin.id,
-          role: "ADMIN",
+  const [admin1, alice, bob, admin2, charlie, diana, admin3, eve] = users;
+
+  // Create teams with members
+  const teams = await Promise.all([
+    prisma.team.create({
+      data: {
+        name: "Team Alpha",
+        slug: "team-alpha",
+        adminId: admin1.id,
+        members: {
+          create: [
+            { userId: admin1.id, role: "ADMIN" },
+            { userId: alice.id, role: "MEMBER" },
+            { userId: bob.id, role: "MEMBER" },
+          ],
         },
       },
-    },
-    include: {
-      members: true,
-    },
-  });
+      include: { members: true },
+    }),
+    prisma.team.create({
+      data: {
+        name: "Team Beta",
+        slug: "team-beta",
+        adminId: admin2.id,
+        members: {
+          create: [
+            { userId: admin2.id, role: "ADMIN" },
+            { userId: charlie.id, role: "MEMBER" },
+            { userId: diana.id, role: "MEMBER" },
+          ],
+        },
+      },
+      include: { members: true },
+    }),
+    prisma.team.create({
+      data: {
+        name: "Team Gamma",
+        slug: "team-gamma",
+        adminId: admin3.id,
+        members: {
+          create: [
+            { userId: admin3.id, role: "ADMIN" },
+            { userId: eve.id, role: "MEMBER" },
+          ],
+        },
+      },
+      include: { members: true },
+    }),
+  ]);
 
-  // Create demo team members
-  const member1 = await prisma.user.create({
-    data: {
-      email: "alice@example.com",
-      passwordHash: hashedPassword,
-      name: "Alice",
-      role: "MEMBER",
-    },
-  });
+  const [teamAlpha, teamBeta, teamGamma] = teams;
 
-  const member2 = await prisma.user.create({
-    data: {
-      email: "bob@example.com",
-      passwordHash: hashedPassword,
-      name: "Bob",
-      role: "MEMBER",
-    },
-  });
+  // Create repositories for each team
+  const repositories = await Promise.all([
+    prisma.repository.create({
+      data: {
+        githubId: 1001,
+        fullName: "team-alpha/alpha-frontend",
+        name: "alpha-frontend",
+        owner: "team-alpha",
+        githubUrl: "https://github.com/team-alpha/alpha-frontend",
+      },
+    }),
+    prisma.repository.create({
+      data: {
+        githubId: 1002,
+        fullName: "team-alpha/alpha-backend",
+        name: "alpha-backend",
+        owner: "team-alpha",
+        githubUrl: "https://github.com/team-alpha/alpha-backend",
+      },
+    }),
+    prisma.repository.create({
+      data: {
+        githubId: 2001,
+        fullName: "team-beta/beta-api",
+        name: "beta-api",
+        owner: "team-beta",
+        githubUrl: "https://github.com/team-beta/beta-api",
+      },
+    }),
+    prisma.repository.create({
+      data: {
+        githubId: 2002,
+        fullName: "team-beta/beta-mobile",
+        name: "beta-mobile",
+        owner: "team-beta",
+        githubUrl: "https://github.com/team-beta/beta-mobile",
+      },
+    }),
+    prisma.repository.create({
+      data: {
+        githubId: 3001,
+        fullName: "team-gamma/gamma-tools",
+        name: "gamma-tools",
+        owner: "team-gamma",
+        githubUrl: "https://github.com/team-gamma/gamma-tools",
+      },
+    }),
+    prisma.repository.create({
+      data: {
+        githubId: 3002,
+        fullName: "team-gamma/gamma-docs",
+        name: "gamma-docs",
+        owner: "team-gamma",
+        githubUrl: "https://github.com/team-gamma/gamma-docs",
+      },
+    }),
+  ]);
 
-  await prisma.teamMember.create({
-    data: {
-      teamId: team.id,
-      userId: member1.id,
-      role: "MEMBER",
-    },
-  });
+  const [alphaFrontend, alphaBackend, betaApi, betaMobile, gammaTools, gammaDocs] = repositories;
 
-  await prisma.teamMember.create({
-    data: {
-      teamId: team.id,
-      userId: member2.id,
-      role: "MEMBER",
-    },
-  });
+  // Map repositories to teams
+  const teamRepositories: Record<string, typeof repositories> = {
+    [teamAlpha.id]: [alphaFrontend, alphaBackend],
+    [teamBeta.id]: [betaApi, betaMobile],
+    [teamGamma.id]: [gammaTools, gammaDocs],
+  };
 
-  // Create sample repository
-  const repository = await prisma.repository.create({
-    data: {
-      githubId: 123456,
-      fullName: "demo-org/demo-repo",
-      name: "demo-repo",
-      owner: "demo-org",
-      githubUrl: "https://github.com/demo-org/demo-repo",
-    },
-  });
+  // Map team members for commit generation
+  const teamMembers: Record<string, { userId: string; name: string; email: string }[]> = {
+    [teamAlpha.id]: [
+      { userId: admin1.id, name: admin1.name ?? "Admin One", email: admin1.email },
+      { userId: alice.id, name: alice.name ?? "Alice", email: alice.email },
+      { userId: bob.id, name: bob.name ?? "Bob", email: bob.email },
+    ],
+    [teamBeta.id]: [
+      { userId: admin2.id, name: admin2.name ?? "Admin Two", email: admin2.email },
+      { userId: charlie.id, name: charlie.name ?? "Charlie", email: charlie.email },
+      { userId: diana.id, name: diana.name ?? "Diana", email: diana.email },
+    ],
+    [teamGamma.id]: [
+      { userId: admin3.id, name: admin3.name ?? "Admin Three", email: admin3.email },
+      { userId: eve.id, name: eve.name ?? "Eve", email: eve.email },
+    ],
+  };
 
-  // Create sample commit records in the last 7 days
+  // Generate commit records over the last 90 days
   const now = new Date();
-  const sampleCommits = [
-    {
-      sha: "abc123def456abc123def456abc123def456abc1",
-      message: "Initial commit",
-      authorDate: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000),
-      authorName: "Alice",
-      authorEmail: "alice@example.com",
-      userId: member1.id,
-      repositoryId: repository.id,
-    },
-    {
-      sha: "def456abc123def456abc123def456abc123def4",
-      message: "Add feature X",
-      authorDate: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000),
-      authorName: "Bob",
-      authorEmail: "bob@example.com",
-      userId: member2.id,
-      repositoryId: repository.id,
-    },
-    {
-      sha: "ghi789jkl012ghi789jkl012ghi789jkl012ghi7",
-      message: "Fix bug Y",
-      authorDate: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
-      authorName: "Alice",
-      authorEmail: "alice@example.com",
-      userId: member1.id,
-      repositoryId: repository.id,
-    },
-    {
-      sha: "jkl012ghi789jkl012ghi789jkl012ghi789jkl0",
-      message: "Update docs",
-      authorDate: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000),
-      authorName: "Bob",
-      authorEmail: "bob@example.com",
-      userId: member2.id,
-      repositoryId: repository.id,
-    },
-    {
-      sha: "mno345pqr678mno345pqr678mno345pqr678mno3",
-      message: "Refactor module Z",
-      authorDate: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
-      authorName: "Alice",
-      authorEmail: "alice@example.com",
-      userId: member1.id,
-      repositoryId: repository.id,
-    },
-  ];
+  const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
 
-  for (const commit of sampleCommits) {
-    await prisma.commitRecord.create({
-      data: commit,
+  const commitRecords: {
+    sha: string;
+    message: string;
+    authorDate: Date;
+    authorName: string;
+    authorEmail: string;
+    userId: string;
+    repositoryId: string;
+  }[] = [];
+
+  for (const team of teams) {
+    const members = teamMembers[team.id];
+    const repos = teamRepositories[team.id];
+
+    for (const repo of repos) {
+      const numCommits = randomInt(15, 30);
+      for (let i = 0; i < numCommits; i++) {
+        const author = members[randomInt(0, members.length - 1)];
+        const message = COMMIT_MESSAGES[randomInt(0, COMMIT_MESSAGES.length - 1)];
+        const authorDate = randomDate(ninetyDaysAgo, now);
+        const sha = Array.from({ length: 40 }, () =>
+          "abcdef0123456789"[randomInt(0, 15)]
+        ).join("");
+
+        commitRecords.push({
+          sha,
+          message,
+          authorDate,
+          authorName: author.name,
+          authorEmail: author.email,
+          userId: author.userId,
+          repositoryId: repo.id,
+        });
+      }
+    }
+  }
+
+  // Sort commits by date for realism
+  commitRecords.sort((a, b) => a.authorDate.getTime() - b.authorDate.getTime());
+
+  // Insert commits in batches to avoid overwhelming the database
+  const batchSize = 50;
+  for (let i = 0; i < commitRecords.length; i += batchSize) {
+    const batch = commitRecords.slice(i, i + batchSize);
+    await prisma.commitRecord.createMany({
+      data: batch,
+      skipDuplicates: true,
     });
   }
 
-  console.log("Seed completed successfully");
+  console.log(
+    `Seed completed successfully: ${users.length} users, ${teams.length} teams, ${repositories.length} repositories, ${commitRecords.length} commit records`
+  );
 }
 
 main()
