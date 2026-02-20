@@ -4,134 +4,195 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+  OWNER
+}
+
+enum TeamMemberStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+enum DigestFrequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  NEVER
+}
+
+enum VelocityPeriod {
+  DAY
+  WEEK
+  SPRINT
+  MONTH
+}
+
+enum GitHubEventType {
+  PUSH
+  PULL_REQUEST
+  ISSUE
+  RELEASE
+}
+
+enum OAuthProvider {
+  GITHUB
+  GOOGLE
+}
+
+enum NotificationType {
+  DIGEST
+  MENTION
+  INVITATION
+}
+
+enum Role {
+  ADMIN
+  MEMBER
 }
 
 model User {
   id            String    @id @default(cuid())
-  email         String    @unique
   name          String?
-  avatarUrl     String?
-  provider      String    @default("GITHUB")
-  providerId    String    @unique
-  role          String    @default("MEMBER")
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          UserRole  @default(USER)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
-  memberships   TeamMembership[]
-  invitations   TeamInvitation[]
+  // Relations
+  teams         TeamMember[] @relation("TeamUsers")
+  adminOfTeams  Team[]       @relation("TeamAdmin")
 
   @@map("users")
 }
 
-model Team {
-  id              String    @id @default(cuid())
-  name            String
-  slug            String    @unique
-  description     String?
-  avatarUrl       String?
-  ownerId         String
-  digestFrequency String    @default("WEEKLY")
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+model GitHubInstallation {
+  id            String    @id @default(cuid())
+  installationId String   @unique
+  accountId     String
+  accountName   String
+  accountType   String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  owner           User               @relation("TeamOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  members         TeamMembership[]
-  invitations     TeamInvitation[]
-  repositories    Repository[]
-  velocityMetrics VelocityMetric[]
+  repositories  GitHubRepository[]
 
-  @@map("teams")
+  @@map("github_installations")
 }
 
-model TeamMembership {
-  id        String   @id @default(cuid())
-  userId    String
-  teamId    String
-  role      String   @default("MEMBER")
-  status    String   @default("ACTIVE")
-  invitedAt DateTime @default(now())
-  joinedAt  DateTime @default(now())
+model GitHubRepository {
+  id            String    @id @default(cuid())
+  installationId String
+  name          String
+  fullName      String
+  owner         String
+  repoId        Int
+  defaultBranch String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  installation  GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
+  commits       CommitRecord[]
 
-  @@unique([userId, teamId])
-  @@map("team_memberships")
-}
-
-model TeamInvitation {
-  id        String   @id @default(cuid())
-  teamId    String
-  email     String
-  role      String   @default("MEMBER")
-  status    String   @default("PENDING")
-  invitedBy String
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  user   User? @relation(fields: [invitedBy], references: [id], onDelete: SetNull)
-
-  @@map("team_invitations")
-}
-
-model Repository {
-  id           String   @id @default(cuid())
-  name         String
-  fullName     String   @unique
-  description  String?
-  htmlUrl      String
-  private      Boolean  @default(false)
-  language     String?
-  stargazersCount Int @default(0)
-  teamId       String
-  githubRepoId Int      @unique
-  syncedAt     DateTime @default(now())
-
-  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
-
-  commits CommitRecord[]
-  velocityMetrics VelocityMetric[]
-
-  @@map("repositories")
+  @@map("github_repositories")
 }
 
 model CommitRecord {
-  id             String   @id @default(cuid())
-  sha            String   @unique
-  message        String
-  authorName     String
-  authorEmail    String
-  authorAvatarUrl String?
-  additions      Int      @default(0)
-  deletions      Int      @default(0)
-  changedFiles   Int      @default(0)
-  committedAt    DateTime
-  repositoryId   String
-  authorId       String?
+  id            String    @id @default(cuid())
+  repositoryId  String
+  sha           String
+  message       String
+  authorName    String
+  authorEmail   String
+  additions     Int
+  deletions     Int
+  committedAt   DateTime
+  createdAt     DateTime  @default(now())
 
-  repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  repository    GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
 
   @@map("commit_records")
 }
 
+model Repository {
+  id        String    @id @default(cuid())
+  name      String
+  fullName  String
+  owner     String
+  platform  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@map("repositories")
+}
+
 model VelocityMetric {
-  id             String   @id @default(cuid())
-  teamId         String
-  repositoryId   String?
-  period         String
-  periodStart    DateTime
-  periodEnd      DateTime
-  commitCount    Int      @default(0)
-  authorCount    Int      @default(0)
-  totalAdditions Int      @default(0)
-  totalDeletions Int      @default(0)
-  totalChangedFiles Int @default(0)
-  linesOfCode    Int      @default(0)
-  calculatedAt   DateTime @default(now())
+  id            String        @id @default(cuid())
+  repositoryId  String
+  period        VelocityPeriod
+  startDate     DateTime
+  endDate       DateTime
+  commitCount   Int
+  additions     Int
+  deletions     Int
+  velocity      Int
+  createdAt     DateTime      @default(now())
+
+  @@map("velocity_metrics")
+}
+
+model Team {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  createdAt DateTime  @default(now())
+  adminId   String
+
+  admin     User          @relation("TeamAdmin", fields: [adminId], references: [id])
+  members   TeamMember[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
+  role      Role      @default(MEMBER)
+  createdAt DateTime @default(now())
+
+  team Team @relation("TeamMembers", fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation("TeamUsers", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@map("team_members")
+}
+
+model TeamInvitation {
+  id        String          @id @default(cuid())
+  teamId    String
+  email     String
+  role      Role            @default(MEMBER)
+  status    InvitationStatus @default(PENDING)
+  token     String          @unique
+  expiresAt DateTime
+  createdAt DateTime        @default(now())
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  @@unique([teamId, repositoryId, period, periodStart])
-  @@map("velocity_metrics")
+  @@map("team_invitations")
 }
