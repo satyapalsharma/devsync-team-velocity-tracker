@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+import { AuthenticatedRequest } from "@/types/middleware";
 import { UnauthorizedError } from "@/lib/errors";
 import { UserRole } from "@/types/enums";
 import type { NextApiRequest } from "next";
@@ -12,9 +11,9 @@ export interface SessionUser {
 }
 
 export async function requireAuth(req: NextApiRequest): Promise<SessionUser> {
-  const session = await getServerSession(req, authOptions);
-  if (!session?.user) {
+  const user = (req as AuthenticatedRequest).user;
+  if (!user) {
     throw new UnauthorizedError("Authentication required");
   }
-  return session.user as unknown as SessionUser;
+  return user;
 }
