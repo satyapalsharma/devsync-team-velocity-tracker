@@ -21,7 +21,6 @@ enum TeamMemberStatus {
 enum InvitationStatus {
   PENDING
   ACCEPTED
-  REJECTED
   EXPIRED
 }
 
@@ -135,7 +134,7 @@ model Repository {
   owner     String
   platform  String
   createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  updatedAt     DateTime  @updatedAt
 
   @@map("repositories")
 }
@@ -164,6 +163,7 @@ model Team {
 
   admin     User          @relation("TeamAdmin", fields: [adminId], references: [id])
   members   TeamMember[]
+  invitations Invitation[]
 
   @@map("teams")
 }
@@ -182,17 +182,17 @@ model TeamMember {
   @@map("team_members")
 }
 
-model TeamInvitation {
+model Invitation {
   id        String          @id @default(cuid())
+  email     String?
   teamId    String
-  email     String
-  role      Role            @default(MEMBER)
-  status    InvitationStatus @default(PENDING)
   token     String          @unique
   expiresAt DateTime
   createdAt DateTime        @default(now())
+  usedAt    DateTime?
+  status    InvitationStatus @default(PENDING)
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
-  @@map("team_invitations")
+  @@map("invitations")
 }

@@ -33,18 +33,16 @@ export interface UpdateTeamInput {
 export interface TeamInvitation {
   id: string;
   teamId: string;
-  email: string;
-  role: UserRole;
+  email: string | null;
+  token: string;
   status: InvitationStatus;
-  invitedBy: string;
   expiresAt: Date;
   createdAt: Date;
+  usedAt: Date | null;
 }
 
 export interface CreateInvitationInput {
   teamId: string;
-  email: string;
-  role: UserRole;
-  invitedBy: string;
+  email?: string;
   expiresInHours?: number;
 }
