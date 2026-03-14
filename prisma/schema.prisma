@@ -6,14 +6,20 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Role {
+  ADMIN
+  MEMBER
+}
+
 model User {
   id            String    @id @default(cuid())
   email         String    @unique
-  name          String?
+  passwordHash  String?
+  name          String
+  role          Role      @default(MEMBER)
+  provider      String?
+  providerId    String?   @unique
   avatarUrl     String?
-  provider      String    @default("GITHUB")
-  providerId    String    @unique
-  role          String    @default("MEMBER")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -76,17 +82,17 @@ model TeamInvitation {
 }
 
 model Repository {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   name         String
-  fullName     String   @unique
+  fullName     String    @unique
   description  String?
   htmlUrl      String
-  private      Boolean  @default(false)
+  private      Boolean   @default(false)
   language     String?
-  stargazersCount Int @default(0)
+  stargazersCount Int    @default(0)
   teamId       String
-  githubRepoId Int      @unique
-  syncedAt     DateTime @default(now())
+  githubRepoId Int       @unique
+  syncedAt     DateTime  @default(now())
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
@@ -97,15 +103,15 @@ model Repository {
 }
 
 model CommitRecord {
-  id             String   @id @default(cuid())
-  sha            String   @unique
+  id             String    @id @default(cuid())
+  sha            String    @unique
   message        String
   authorName     String
   authorEmail    String
   authorAvatarUrl String?
-  additions      Int      @default(0)
-  deletions      Int      @default(0)
-  changedFiles   Int      @default(0)
+  additions      Int       @default(0)
+  deletions      Int       @default(0)
+  changedFiles   Int       @default(0)
   committedAt    DateTime
   repositoryId   String
   authorId       String?
@@ -116,19 +122,19 @@ model CommitRecord {
 }
 
 model VelocityMetric {
-  id             String   @id @default(cuid())
+  id             String    @id @default(cuid())
   teamId         String
   repositoryId   String?
   period         String
   periodStart    DateTime
   periodEnd      DateTime
-  commitCount    Int      @default(0)
-  authorCount    Int      @default(0)
-  totalAdditions Int      @default(0)
-  totalDeletions Int      @default(0)
-  totalChangedFiles Int @default(0)
-  linesOfCode    Int      @default(0)
-  calculatedAt   DateTime @default(now())
+  commitCount    Int       @default(0)
+  authorCount    Int       @default(0)
+  totalAdditions Int       @default(0)
+  totalDeletions Int       @default(0)
+  totalChangedFiles Int    @default(0)
+  linesOfCode    Int       @default(0)
+  calculatedAt   DateTime  @default(now())
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
