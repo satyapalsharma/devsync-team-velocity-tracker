@@ -6,162 +6,38 @@ datasource db {
   provider = "postgresql"
 }
 
-enum UserRole {
-  USER
-  ADMIN
-  OWNER
-}
-
-enum TeamMemberStatus {
-  ACTIVE
-  INACTIVE
-}
-
-enum InvitationStatus {
-  PENDING
-  ACCEPTED
-  EXPIRED
-}
-
-enum DigestFrequency {
-  DAILY
-  WEEKLY
-  BIWEEKLY
-  MONTHLY
-  NEVER
-}
-
-enum VelocityPeriod {
-  DAY
-  WEEK
-  SPRINT
-  MONTH
-}
-
-enum GitHubEventType {
-  PUSH
-  PULL_REQUEST
-  ISSUE
-  RELEASE
-}
-
-enum OAuthProvider {
-  GITHUB
-  GOOGLE
-}
-
-enum NotificationType {
-  DIGEST
-  MENTION
-  INVITATION
-}
-
 enum Role {
   ADMIN
   MEMBER
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  role          UserRole  @default(USER)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                 String    @id @default(cuid())
+  email              String    @unique
+  passwordHash       String?
+  name               String?
+  role               Role      @default(MEMBER)
+  githubId           String?   @unique
+  githubUsername     String?
+  githubAccessToken  String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
-  // Relations
-  teams         TeamMember[] @relation("TeamUsers")
-  adminOfTeams  Team[]       @relation("TeamAdmin")
+  teams      TeamMember[]
+  commits    CommitRecord[]
 
   @@map("users")
 }
 
-model GitHubInstallation {
-  id            String    @id @default(cuid())
-  installationId String   @unique
-  accountId     String
-  accountName   String
-  accountType   String
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  repositories  GitHubRepository[]
-
-  @@map("github_installations")
-}
-
-model GitHubRepository {
-  id            String    @id @default(cuid())
-  installationId String
-  name          String
-  fullName      String
-  owner         String
-  repoId        Int
-  defaultBranch String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  installation  GitHubInstallation @relation(fields: [installationId], references: [id], onDelete: Cascade)
-  commits       CommitRecord[]
-
-  @@map("github_repositories")
-}
-
-model CommitRecord {
-  id            String    @id @default(cuid())
-  repositoryId  String
-  sha           String
-  message       String
-  authorName    String
-  authorEmail   String
-  additions     Int
-  deletions     Int
-  committedAt   DateTime
-  createdAt     DateTime  @default(now())
-
-  repository    GitHubRepository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
-
-  @@map("commit_records")
-}
-
-model Repository {
-  id        String    @id @default(cuid())
-  name      String
-  fullName  String
-  owner     String
-  platform  String
-  createdAt DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  @@map("repositories")
-}
-
-model VelocityMetric {
-  id            String        @id @default(cuid())
-  repositoryId  String
-  period        VelocityPeriod
-  startDate     DateTime
-  endDate       DateTime
-  commitCount   Int
-  additions     Int
-  deletions     Int
-  velocity      Int
-  createdAt     DateTime      @default(now())
-
-  @@map("velocity_metrics")
-}
-
 model Team {
-  id        String    @id @default(cuid())
-  name      String    @unique
-  slug      String    @unique
-  createdAt DateTime  @default(now())
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  createdAt DateTime @default(now())
   adminId   String
 
-  admin     User          @relation("TeamAdmin", fields: [adminId], references: [id])
-  members   TeamMember[]
+  admin      User          @relation("TeamAdmin", fields: [adminId], references: [id], onDelete: Cascade)
+  members    TeamMember[]
   invitations Invitation[]
 
   @@map("teams")
@@ -171,25 +47,58 @@ model TeamMember {
   id        String   @id @default(cuid())
   teamId    String
   userId    String
-  role      Role      @default(MEMBER)
+  role      Role     @default(MEMBER)
   createdAt DateTime @default(now())
 
-  team Team @relation("TeamMembers", fields: [teamId], references: [id], onDelete: Cascade)
-  user User @relation("TeamUsers", fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
   @@unique([teamId, userId])
   @@map("team_members")
 }
 
+model Repository {
+  id         String   @id @default(cuid())
+  githubId   Int      @unique
+  fullName   String
+  name       String
+  owner      String
+  githubUrl  String
+  createdAt  DateTime @default(now())
+
+  commits CommitRecord[]
+
+  @@map("repositories")
+}
+
+model CommitRecord {
+  id           String   @id @default(cuid())
+  sha          String
+  message      String
+  authorDate   DateTime
+  authorName   String
+  authorEmail  String
+  userId       String?
+  repositoryId String
+  createdAt    DateTime @default(now())
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@unique([sha, repositoryId])
+  @@index([userId, authorDate])
+  @@map("commit_records")
+}
+
 model Invitation {
-  id        String          @id @default(cuid())
+  id        String    @id @default(cuid())
   email     String?
   teamId    String
-  token     String          @unique
+  token     String    @unique
   expiresAt DateTime
-  createdAt DateTime        @default(now())
+  createdAt DateTime  @default(now())
   usedAt    DateTime?
-  status    InvitationStatus @default(PENDING)
+  status    String    @default("PENDING")
 
   team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
