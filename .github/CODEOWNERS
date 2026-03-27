@@ -1,0 +1,39 @@
+# Code Owners
+#
+# This file maps directories to the individuals or teams responsible for them.
+# GitHub uses this file to automatically request reviews from the right people.
+#
+# Syntax:
+#   <pattern>   <team or individual GitHub username(s)>
+#
+# For more info see: https://docs.github.com/en/repositories/creating-renaming-and-transferring-repositories/about-code-owners
+
+# Top-level project ownership
+*       @your-org/core-team
+
+# Application source code
+/src/   @your-org/core-team
+/app/   @your-org/core-team
+/pages/ @your-org/core-team
+
+# API routes
+/pages/api/   @your-org/backend-team
+
+# Database schema and migrations
+/prisma/      @your-org/database-team
+
+# Configuration files
+/.github/     @your-org/devops-team
+/eslint.config.mjs @your-org/core-team
+/next.config.ts    @your-org/core-team
+/postcss.config.mjs @your-org/core-team
+/tailwind.config.ts @your-org/core-team
+/tsconfig.json     @your-org/core-team
+/vitest.config.ts  @your-org/core-team
+/vercel.json       @your-org/devops-team
+
+# Documentation
+/README.md       @your-org/core-team
+/CONTRIBUTING.md @your-org/core-team
+/CHANGELOG.md    @your-org/core-team
+/SECURITY.md     @your-org/core-team
