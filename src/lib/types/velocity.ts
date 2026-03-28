@@ -1,33 +1,7 @@
 // Shared types for velocity metrics API responses
-
-export interface VelocityResponse {
-  teamId: string;
-  range: {
-    start: string;
-    end: string;
-  };
-  totalCommits: number;
-  activeDays: number;
-  commitsPerDay: number;
-  byDay: Array<{
-    date: string;
-    commits: number;
-  }>;
-  users: Array<{
-    userId: string;
-    name: string;
-    commits: number;
-  }>;
-}
-
-export interface VelocityQueryInput {
-  teamId?: string;
-  range?: "7d" | "30d" | "90d";
-  startDate?: string;
-  endDate?: string;
-}
-
-export interface DateRange {
-  start: Date;
-  end: Date;
-}
+// Re-export canonical types from src/types/velocity.ts to prevent duplicate/divergent definitions.
+export type {
+  VelocityResponse,
+  VelocityQueryInput,
+  DateRange,
+} from "@/types/velocity";

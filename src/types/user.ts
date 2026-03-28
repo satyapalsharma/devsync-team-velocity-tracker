@@ -1,27 +1,25 @@
-import { UserRole, OAuthProvider, TeamMemberStatus } from "@/types/enums";
+import { UserRole, TeamMemberStatus } from "@/types/enums";
 
 export interface User {
   id: string;
   email: string;
   name: string | null;
   avatarUrl: string | null;
-  provider: OAuthProvider;
-  providerId: string;
+  githubId: string;
   role: UserRole;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export interface UserProfile extends User {
-  teams: TeamMembership[];
+  teamMemberships: TeamMembership[];
 }
 
 export interface CreateUserInput {
   email: string;
   name?: string;
   avatarUrl?: string;
-  provider: OAuthProvider;
-  providerId: string;
+  githubId: string;
 }
 
 export interface UpdateUserInput {
