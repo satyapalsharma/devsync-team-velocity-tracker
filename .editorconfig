@@ -1,0 +1,38 @@
+# EditorConfig — https://editorconfig.org
+
+# Top-most EditorConfig file
+root = true
+
+# Defaults for all files
+[*]
+indent_style = space
+indent_size = 2
+charset = utf-8
+end_of_line = lf
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+# Makefiles always use tabs
+[Makefile]
+indent_style = tab
+
+# Shell scripts use 2-space tabs
+[*.sh]
+indent_size = 2
+
+# YAML files use 2 spaces
+[*.{yml,yaml}]
+indent_size = 2
+
+# JSON files use 2 spaces
+[*.json]
+indent_size = 2
+
+# Markdown: allow trailing whitespace for line-breaks
+[*.md]
+trim_trailing_whitespace = false
+
+# Lock files: keep as-is (do not reformat)
+[*.lock]
+indent_style = preserve
+insert_final_newline = false

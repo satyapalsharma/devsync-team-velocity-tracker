@@ -19,10 +19,12 @@
 
 # production
 /build
+/dist
 
 # misc
 .DS_Store
 *.pem
+Thumbs.db
 
 # debug
 npm-debug.log*
@@ -32,10 +34,55 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!.env.test
 
-# vercel
+# IDE / editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build artifacts
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+
+# Prisma
+prisma/migrations/*.sql
+!prisma/migrations/migration_lock.toml
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Vercel
 .vercel
 
-# typescript
+# Turborepo
+.turbo
+
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
+
+# Misc
+*.log
+.cache/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local

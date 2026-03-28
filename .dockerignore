@@ -1,0 +1,59 @@
+# Docker ignore — exclude files and directories from the Docker build context.
+
+# Dependencies
+node_modules
+npm-debug.log
+yarn-error.log
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Build outputs
+.next
+out
+dist
+build
+
+# Git
+.git
+.gitignore
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# IDE / editor
+.idea
+.vscode
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test / coverage
+coverage
+.nyc_output
+
+# CI / deploy
+.vercel
+.turbo
+
+# Misc
+*.log
+.cache
+README.md
+CHANGELOG.md
+CONTRIBUTING.md
+SECURITY.md
+LICENSE
+Dockerfile
+docker-compose*.yml
+.dockerignore
