@@ -1,13 +1,11 @@
-import { UserRole, TeamMemberStatus, InvitationStatus, DigestFrequency } from "@/types/enums";
+import { InvitationStatus } from "@/types/enums";
 
 export interface Team {
   id: string;
   name: string;
   slug: string;
   description: string | null;
-  avatarUrl: string | null;
   ownerId: string;
-  digestFrequency: DigestFrequency;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,15 +17,11 @@ export interface TeamWithMembers extends Team {
 export interface CreateTeamInput {
   name: string;
   description?: string;
-  avatarUrl?: string;
-  digestFrequency?: DigestFrequency;
 }
 
 export interface UpdateTeamInput {
   name?: string;
   description?: string;
-  avatarUrl?: string;
-  digestFrequency?: DigestFrequency;
 }
 
 export interface TeamInvitation {
@@ -38,7 +32,6 @@ export interface TeamInvitation {
   status: InvitationStatus;
   expiresAt: Date;
   createdAt: Date;
-  usedAt: Date | null;
 }
 
 export interface CreateInvitationInput {

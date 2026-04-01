@@ -32,13 +32,14 @@ export interface DigestContent {
 
 export interface EmailPreferences {
   userId: string;
+  teamId: string;
   frequency: DigestFrequency;
   lastSentAt: Date | null;
-  enabled: boolean;
 }
 
 export interface NotificationPayload {
   type: NotificationType;
-  recipientId: string;
-  data: Record<string, unknown>;
+  userId: string | null;
+  teamId: string | null;
+  payload: Record<string, unknown>;
 }
