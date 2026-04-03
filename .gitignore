@@ -86,3 +86,11 @@ next-env.d.ts
 .env.development.local
 .env.test.local
 .env.production.local
+node_modules/
+.turbo/
+.vercel/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
