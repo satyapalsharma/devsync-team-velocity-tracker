@@ -1,11 +1,11 @@
-import { UserRole, TeamMemberStatus } from "@/types/enums";
+import { UserRole, TeamMemberStatus } from '@/types/enums';
 
 export interface User {
   id: string;
   email: string;
-  name: string | null;
+  name: string;
   avatarUrl: string | null;
-  githubId: string;
+  githubId: number | null;
   role: UserRole;
   createdAt: Date;
   updatedAt: Date;
@@ -19,7 +19,7 @@ export interface CreateUserInput {
   email: string;
   name?: string;
   avatarUrl?: string;
-  githubId: string;
+  githubId?: number;
 }
 
 export interface UpdateUserInput {
@@ -34,7 +34,6 @@ export interface TeamMembership {
   role: UserRole;
   status: TeamMemberStatus;
   joinedAt: Date;
-  invitedAt: Date;
   user: User;
   team: TeamSummary;
 }

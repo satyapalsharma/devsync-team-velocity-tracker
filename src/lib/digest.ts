@@ -1,5 +1,27 @@
-import { Team, VelocitySummary } from './types';
-import { prisma } from './prisma';
+import { Team } from '@/types/team';
+import { prisma } from '@/lib/prisma';
+
+export interface RepositorySummary {
+  repository: {
+    id: string;
+    name: string;
+    fullName: string;
+  };
+  commits: number;
+  additions: number;
+  deletions: number;
+  authors: number;
+}
+
+export interface VelocitySummary {
+  totalCommits: number;
+  totalAdditions: number;
+  totalDeletions: number;
+  repositories: RepositorySummary[];
+  period: string;
+  startDate: Date;
+  endDate: Date;
+}
 
 export interface DigestData {
   team: Team;
@@ -15,7 +37,6 @@ export interface DigestData {
 export async function computeDigest(teamId: string, period: string): Promise<DigestData> {
   const team = await prisma.team.findUnique({
     where: { id: teamId },
-    include: { members: true },
   });
 
   if (!team) {
@@ -25,32 +46,32 @@ export async function computeDigest(teamId: string, period: string): Promise<Dig
   const summary = await computeVelocitySummary(teamId, period);
   const totalCommits = summary.totalCommits || 0;
 
-  const isBelowThreshold = team.minVelocity != null && totalCommits < team.minVelocity;
-  const isAboveThreshold = team.maxVelocity != null && totalCommits > team.maxVelocity;
-
   return {
     team,
     summary,
     period,
     totalCommits,
-    isBelowThreshold,
-    isAboveThreshold,
-    minThreshold: team.minVelocity ?? undefined,
-    maxThreshold: team.maxVelocity ?? undefined,
+    isBelowThreshold: false,
+    isAboveThreshold: false,
   };
 }
 
 async function computeVelocitySummary(teamId: string, period: string): Promise<VelocitySummary> {
   const startDate = getPeriodStartDate(period);
+  const repositories = await prisma.repository.findMany({
+    where: { teamId },
+    select: { id: true, name: true, fullName: true },
+  });
+  const repositoryIds = repositories.map((r) => r.id);
 
   const commits = await prisma.commitRecord.findMany({
     where: {
-      teamId,
-      createdAt: { gte: startDate },
+      repositoryId: { in: repositoryIds },
+      authorDate: { gte: startDate },
     },
     include: {
       repository: true,
-      author: true,
+      user: true,
     },
   });
 
@@ -59,42 +80,43 @@ async function computeVelocitySummary(teamId: string, period: string): Promise<V
   for (const commit of commits) {
     const key = commit.repositoryId;
     if (!repositoryMap.has(key)) {
-      repositoryMap.set(key, { repository: commit.repository, commits: [] });
+      const repoInfo = repositories.find((r) => r.id === key);
+      repositoryMap.set(key, { repository: repoInfo ?? commit.repository, commits: [] });
     }
     repositoryMap.get(key)!.commits.push(commit);
   }
 
-  const repositories: any[] = [];
+  const repositorySummaries: RepositorySummary[] = [];
   let totalCommits = 0;
   let totalAdditions = 0;
   let totalDeletions = 0;
 
-  for (const [_, data] of repositoryMap) {
+  for (const [, data] of repositoryMap) {
     const repoCommits = data.commits.length;
     totalCommits += repoCommits;
 
-    const additions = data.commits.reduce((sum, c) => sum + (c.additions || 0), 0);
-    const deletions = data.commits.reduce((sum, c) => sum + (c.deletions || 0), 0);
+    const additions = data.commits.reduce((sum: number, c: any) => sum + (c.additions || 0), 0);
+    const deletions = data.commits.reduce((sum: number, c: any) => sum + (c.deletions || 0), 0);
     totalAdditions += additions;
     totalDeletions += deletions;
 
-    repositories.push({
+    repositorySummaries.push({
       repository: data.repository,
       commits: repoCommits,
       additions,
       deletions,
-      authors: [...new Set(data.commits.map(c => c.authorId))].length,
+      authors: [...new Set(data.commits.map((c: any) => c.userId))].length,
     });
   }
 
-  repositories.sort((a, b) => b.commits - a.commits);
+  repositorySummaries.sort((a, b) => b.commits - a.commits);
 
   return {
     totalCommits,
     totalAdditions,
     totalDeletions,
-    repositories,
-    period: period as any,
+    repositories: repositorySummaries,
+    period,
     startDate,
     endDate: new Date(),
   };

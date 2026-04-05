@@ -1,22 +1,21 @@
-import { prisma } from "@/lib/prisma";
-import { ForbiddenError, NotFoundError } from "@/lib/errors";
-import { Role } from "@prisma/client";
+import { prisma } from '@/lib/prisma';
+import { ForbiddenError, NotFoundError } from '@/lib/errors';
+import { UserRole } from '@/types/enums';
 
 export async function isTeamAdmin(teamId: string, userId: string): Promise<boolean> {
-  // First check if team exists
   const team = await prisma.team.findUnique({
     where: { id: teamId },
   });
 
   if (!team) {
-    throw new NotFoundError("Team not found");
+    throw new NotFoundError('Team not found');
   }
 
   const membership = await prisma.teamMember.findFirst({
     where: {
       teamId,
       userId,
-      role: "ADMIN",
+      role: UserRole.ADMIN,
     },
   });
 
@@ -37,12 +36,12 @@ export async function getTeamWithMembershipCheck(
   });
 
   if (!team) {
-    throw new NotFoundError("Team not found");
+    throw new NotFoundError('Team not found');
   }
 
   const membership = team.members[0];
   if (!membership) {
-    throw new ForbiddenError("You are not a member of this team");
+    throw new ForbiddenError('You are not a member of this team');
   }
 
   return { team, membership };

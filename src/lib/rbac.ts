@@ -1,13 +1,13 @@
 // RBAC (Role-Based Access Control) utilities
 
-import { GetServerSideProps, GetServerSidePropsContext } from "next";
-import { getSession } from "next-auth";
-import { useSession } from "next-auth/react";
-import { UserRole } from "@/types/enums";
-import { User } from "@/types/user";
-import { ForbiddenError } from "@/lib/errors";
+import { GetServerSideProps, GetServerSidePropsContext } from 'next';
+import { getSession } from 'next-auth';
+import { useSession } from 'next-auth/react';
+import { UserRole } from '@/types/enums';
+import { User } from '@/types/user';
+import { ForbiddenError } from '@/lib/errors';
 
-export type Role = "ADMIN" | "MEMBER";
+export type Role = UserRole;
 
 /**
  * Wraps getServerSideProps to enforce role-based access control.
@@ -25,7 +25,7 @@ export function withRole(
     if (!session?.user) {
       return {
         redirect: {
-          destination: "/login",
+          destination: '/login',
           permanent: false,
         },
       };
@@ -34,20 +34,17 @@ export function withRole(
     const userRole = (session.user as any).role as UserRole;
     const allowedRoles = Array.isArray(role) ? role : [role];
 
-    if (!allowedRoles.includes(userRole as Role)) {
-      // Check if this is an API context
-      const pathname = context.resolvedUrl || context.req.url || "";
-      if (pathname.startsWith("/api/")) {
-        // In API context, we can't redirect from getServerSideProps
-        // Throw an error that can be caught by the API handler
+    if (!allowedRoles.includes(userRole)) {
+      const pathname = context.resolvedUrl || context.req.url || '';
+      if (pathname.startsWith('/api/')) {
         throw new ForbiddenError(
-          "You do not have permission to access this resource"
+          'You do not have permission to access this resource'
         );
       }
 
       return {
         redirect: {
-          destination: "/dashboard",
+          destination: '/dashboard',
           permanent: false,
         },
       };
@@ -73,7 +70,7 @@ export function useRequireRole(role?: Role | Role[]): {
   const { data: session, status } = useSession();
 
   const user = (session?.user as User | undefined) || null;
-  const loading = status === "loading";
+  const loading = status === 'loading';
 
   if (!user) {
     return { user: null, loading, allowed: false };
@@ -84,7 +81,7 @@ export function useRequireRole(role?: Role | Role[]): {
   }
 
   const allowedRoles = Array.isArray(role) ? role : [role];
-  const userRole = (user as any).role as Role;
+  const userRole = (user as any).role as UserRole;
   const allowed = allowedRoles.includes(userRole);
 
   return { user, loading, allowed };
