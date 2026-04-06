@@ -1,1 +1,10 @@
-import { defineConfig } from \"prisma/config\";\n\nexport default defineConfig({\n  earlyAccess: true,\n  datasource: {\n    url: process.env.DATABASE_URL,\n  },\n});\n
+import { defineConfig } from "prisma/config";
+
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  datasource: {
+    url:
+      process.env.DATABASE_URL ??
+      "postgresql://postgres:postgres@localhost:5432/devsync",
+  },
+});

@@ -1,0 +1,1 @@
+Remove datasource url from Prisma schema (Prisma 7 moves it to prisma.config.ts)
