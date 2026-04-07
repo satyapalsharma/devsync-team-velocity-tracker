@@ -158,3 +158,36 @@ model Notification {
 
   @@map("notifications")
 }
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum TeamMemberStatus {
+  ACTIVE
+  PENDING
+  INACTIVE
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+}
+
+enum DigestFrequency {
+  DAILY
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  NONE
+}
+
+enum NotificationType {
+  DIGEST
+  ALERT
+  MENTION
+}
